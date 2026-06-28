@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="eu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ikastaldeen Banatzaile Pedagogikoa v8</title>
+    <style>
+        :root {
+            --primary: #2b6cb0;
+            --bg: #f7fafc;
+            --card: #ffffff;
+            --text: #2d3748;
+            --border: #cbd5e0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        main {
+            flex: 1;
+            padding: 25px;
+            max-width: 1750px;
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .step-container {
+            background: var(--card);
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        .hidden { display: none !important; }
+
+        label { display: block; font-weight: bold; margin-bottom: 10px; font-size: 1.1em; }
+        
+        input[type="number"], textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+        textarea { height: 180px; font-family: monospace; }
+
+        .help-box {
+            background-color: #edf2f7;
+            border-left: 4px solid #4a5568;
+            padding: 12px;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+            color: #4a5568;
+            border-radius: 0 4px 4px 0;
+        }
+
+        button {
+            background-color: #48bb78;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover { background-color: #38a169; }
+        
+        .btn-orange { background-color: #ed8936; }
+        .btn-orange:hover { background-color: #dd6b20; }
+        .btn-red { background-color: #e53e3e; padding: 15px 40px; font-size: 1.2em; }
+        .btn-red:hover { background-color: #c53030; }
+        .btn-gray { background-color: #718096; }
+        .btn-gray:hover { background-color: #4a5568; }
+
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+        @media (max-width: 1200px) { .workspace-grid { grid-template-columns: 1fr; } }
+
+        .gender-columns-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .gender-block {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 15px;
+        }
+
+        .student-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        .student-table th {
+            font-size: 0.85em;
+            color: #4a5568;
+            text-align: left;
+            padding: 6px 4px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .student-table td {
+            padding: 8px 4px;
+            border-bottom: 1px solid #edf2f7;
+            vertical-align: middle;
+        }
+
+        .student-row-container {
+            font-weight: 500;
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+            cursor: move;
+        }
+        
+        .disruptive-mode { 
+            border: 2px solid #e53e3e !important; 
+            background: #fff5f5 !important; 
+            color: #c53030;
+            font-weight: bold;
+            padding: 4px;
+            border-radius: 4px;
+        }
+
+        .inseparable-block {
+            border: 2px dashed #3182ce !important;
+            background: #ebf8ff !important;
+            padding: 8px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            cursor: move;
+        }
+        .inseparable-title {
+            font-size: 0.75em;
+            color: #2b6cb0;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            border-bottom: 1px dashed #90cdf4;
+            padding-bottom: 2px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chk-disruptive {
+            accent-color: #e53e3e;
+            transform: scale(1.3);
+            cursor: pointer;
+        }
+        .chk-neae {
+            accent-color: #ed8936;
+            transform: scale(1.3);
+            cursor: pointer;
+        }
+
+        .badge {
+            font-size: 0.8em;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            user-select: none;
+            display: inline-block;
+            text-align: center;
+        }
+        .bg-m { background: #c6f6d5; color: #22543d; border: 1px solid #38a169; }
+        .bg-f { background: #e9d8fd; color: #44337a; border: 1px solid #805ad5; }
+        .bg-neae { background: #feebc8; color: #c05621; }
+        .bg-dis { background: #fed7d7; color: #c53030; font-weight: bold; }
+
+        .drag-box {
+            border: 2px dashed var(--border);
+            border-radius: 6px;
+            padding: 15px;
+            min-height: 100px;
+            background: #f7fafc;
+            margin-bottom: 12px;
+        }
+        .drag-box h4 { margin: 0 0 10px 0; text-align: center; color: #4a5568; }
+
+        .chip-in-box {
+            background: #e2e8f0;
+            padding: 6px 12px;
+            margin: 4px;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9em;
+            border: 1px solid #cbd5e0;
+            cursor: move;
+        }
+
+        .saved-block-display {
+            background: #edf2f7;
+            padding: 6px 10px;
+            border-radius: 4px;
+            margin-top: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9em;
+        }
+        .btn-delete-link {
+            background: #e53e3e;
+            color: white;
+            border: none;
+            padding: 2px 6px;
+            font-size: 0.8em;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .conflict-asterisk {
+            color: #e53e3e;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-left: 6px;
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+
+        .results-grid {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+        .group-column {
+            flex: 1;
+            min-width: 350px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            overflow: hidden;
+            border: 2px solid transparent;
+            transition: border-color 0.2s;
+        }
+        .group-header {
+            padding: 15px;
+            color: white;
+            font-weight: bold;
+            text-align: center;
+            font-size: 1.2em;
+        }
+        .group-stats {
+            background: #edf2f7;
+            padding: 10px;
+            font-size: 0.85em;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+            border-bottom: 1px solid #cbd5e0;
+        }
+        .group-body {
+            padding: 12px;
+            min-height: 460px;
+            background: #fff;
+        }
+        .student-final-row {
+            padding: 10px 12px;
+            border-bottom: 1px solid #edf2f7;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fcfcfc;
+            margin-bottom: 6px;
+            border-radius: 4px;
+            cursor: move;
+            border: 1px solid #e2e8f0;
+        }
+
+        .action-footer-buttons {
+            margin-top: 35px;
+            border-top: 1px solid var(--border);
+            padding-top: 25px;
+            text-align: center;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        footer {
+            background-color: #2d3748;
+            color: #e2e8f0;
+            text-align: center;
+            padding: 15px;
+            font-size: 0.95em;
+            margin-top: auto;
+            border-top: 3px solid var(--primary);
+            width: 100%;
+            box-sizing: border-box;
+            position: sticky;
+            bottom: 0;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Ikastaldeen Banatzaile Pedagogikoa</h1>
+        <p>Gatazkak kudeatzeko asterisko gorria eta itzulera-sistema dinamikoa</p>
+    </header>
+
+    <main>
+        <!-- 1. URRATSA -->
+        <div id="step-1" class="step-container">
+            <div style="margin-bottom: 20px;">
+                <label for="group-count">Zenbat talde sortu nahi dituzu?</label>
+                <input type="number" id="group-count" min="2" max="12" value="3">
+            </div>
+            <div style="margin-bottom: 20px;">
+                <label for="student-data">Ikasleen zerrenda:</label>
+                <div class="help-box">
+                    <strong>Zutabe formatua onartzen du:</strong> Itsatsi ikasleak Excel edo Sheets dokumentu batetik.
+                    Sistemak izen euskaldun, espainiar eta hispanoamerikarren datu-basea erabiliko du generoa asmatzeko.
+                </div>
+                <textarea id="student-data" placeholder="Ane Garmendia&#10;Mateo Rodriguez&#10;Jon Ander Ostolaza&#10;Valentina Villamizar"></textarea>
+            </div>
+            <button class="btn-orange" onclick="processAndGoToStep2()">SIMULAZIOA</button>
+        </div>
+
+        <!-- 2. URRATSA -->
+        <div id="step-2" class="step-container hidden">
+            <h2>Simulazio Fasea: Mugak eta Afinitateak Ezarri</h2>
+            <div style="background: #ebf8ff; border-left: 4px solid #3182ce; padding: 12px; margin-bottom: 20px; border-radius: 4px;">
+                <span id="disruptive-limit-msg" style="font-weight: bold; color: #2b6cb0;"></span>
+            </div>
+
+            <div class="workspace-grid">
+                <!-- EZKERREKO ZUTABEAK (IKASLE GUZTIAK BERTAN MANTENTZEN DIRA) -->
+                <div class="gender-columns-container">
+                    <div class="gender-block">
+                        <h3 style="color:#22543d; margin-top:0;">Mutilak</h3>
+                        <table class="student-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 12%;">Disrupt.?</th>
+                                    <th>ikaslea</th>
+                                    <th style="width: 25%;">Mutila/Neska</th>
+                                    <th style="width: 12%;">NEAE</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-boys"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="gender-block">
+                        <h3 style="color:#44337a; margin-top:0;">Neskak</h3>
+                        <table class="student-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 12%;">Disrupt.?</th>
+                                    <th>ikaslea</th>
+                                    <th style="width: 25%;">Mutila/Neska</th>
+                                    <th style="width: 12%;">NEAE</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-girls"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ESKUINEKO PANEL INTERAKTIBOA -->
+                <div>
+                    <h3>Gatazkak (Ezin dute elkarrekin egon)</h3>
+                    <div class="drag-box" id="box-incompatible" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'incompatible')" style="background:#fff5f5; border-color:#feb2b2;">
+                        <h4>Arrastatu ikasleak hona bikoteak/trioak osatzeko</h4>
+                        <div id="list-incompatible" style="min-height: 40px;"></div>
+                    </div>
+                    <button type="button" onclick="saveGroup('incompatible')" style="background:#4a5568; font-size:0.85em; padding:6px 12px; margin-right:5px;">Markatu Gatazka (Zerrendara Itzuli)</button>
+                    <button type="button" onclick="clearCurrentDrop('incompatible')" style="background:#a0aec0; font-size:0.85em; padding:6px 12px;">Utzi</button>
+                    <div id="preview-incompatible" style="margin-top:10px; font-size:0.85em;"></div>
+
+                    <h3 style="margin-top: 35px;">Talde Deseagarriak (Banaezinak - Gela berean)</h3>
+                    <div class="drag-box" id="box-desirable" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'desirable')" style="background:#ebf8ff; border-color:#90cdf4;">
+                        <h4>Arrastatu ikasleak hona elkarrekin joan behar badira</h4>
+                        <div id="list-desirable" style="min-height: 40px;"></div>
+                    </div>
+                    <button type="button" onclick="saveGroup('desirable')" style="background:#2b6cb0; font-size:0.85em; padding:6px 12px; margin-right:5px;">Markatu Banaezin (Zerrendara Itzuli)</button>
+                    <button type="button" onclick="clearCurrentDrop('desirable')" style="background:#a0aec0; font-size:0.85em; padding:6px 12px;">Utzi</button>
+                    <div id="preview-desirable" style="margin-top:10px; font-size:0.85em;"></div>
+                </div>
+            </div>
+
+            <div style="margin-top: 40px; border-top: 1px solid var(--border); padding-top: 25px; text-align: center;">
+                <button class="btn-gray" onclick="backToStep1()" style="margin-right: 15px;">Atzera</button>
+                <button class="btn-red" onclick="generateFinalDistribution()">SIMULATU</button>
+            </div>
+        </div>
+
+        <!-- 3. URRATSA -->
+        <div id="step-3" class="step-container hidden">
+            <h2>Gela Banaketa Orekatuaren Emaitza</h2>
+            <p style="color:#4a5568;"><i>*Eskuz doitzeko, arrastatu ikasleak gelen artean. Bloke banaezin bateko kide bat mugitzean, <b>talde osoa mugituko da aldi berean</b>. Gatazkak baleude, <b style="color:red;">*</b> ikurra agertuko da.</i></p>
+            
+            <div class="results-grid" id="results-grid"></div>
+            
+            <div class="action-footer-buttons">
+                <button class="btn-gray" onclick="correctSimulationParameters()">ZUZENDU SIMULAZIOA</button>
+                <button class="btn-orange" onclick="triggerNewSimulationExample()">BESTE AUKERA BAT</button>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        a.arriba@irakasle.eus-ek egindakoa. Arazo edo iradokizun bat egonez gero, idatzi korreo horri.
+    </footer>
+
+    <script>
+        const GENDER_DB = {
+            // Neskak
+            'ane': 'Neska', 'uxue': 'Neska', 'idurre': 'Neska', 'miren': 'Neska', 'leire': 'Neska', 'maite': 'Neska', 'izaro': 'Neska', 'irati': 'Neska', 'oihana': 'Neska', 'naroa': 'Neska', 'amaia': 'Neska', 'marta': 'Neska', 'laura': 'Neska', 'sara': 'Neska', 'elena': 'Neska', 'maria': 'Neska', 'lucia': 'Neska', 'ainhoa': 'Neska', 'itziar': 'Neska', 'nagore': 'Neska', 'haizea': 'Neska', 'aroa': 'Neska', 'olaia': 'Neska', 'maialen': 'Neska', 'nekane': 'Neska', 'garazi': 'Neska', 'enara': 'Neska', 'edurne': 'Neska', 'arantza': 'Neska', 'ainara': 'Neska', 'alaia': 'Neska', 'naia': 'Neska', 'nahia': 'Neska', 'nerea': 'Neska', 'saioa': 'Neska', 'udane': 'Neska', 'jone': 'Neska', 'malen': 'Neska', 'irune': 'Neska', 'itsaso': 'Neska', 'lorea': 'Neska', 'sofia': 'Neska', 'valentina': 'Neska', 'isabella': 'Neska', 'camila': 'Neska', 'valeria': 'Neska', 'mariana': 'Neska', 'gabriela': 'Neska', 'daniela': 'Neska', 'estefania': 'Neska', 'paula': 'Neska', 'alba': 'Neska', 'julia': 'Neska', 'claudia': 'Neska', 'carla': 'Neska', 'andrea': 'Neska', 'carmen': 'Neska', 'ana': 'Neska', 'patricia': 'Neska', 'irene': 'Neska', 'monica': 'Neska', 'beatriz': 'Neska', 'silvia': 'Neska', 'cristina': 'Neska', 'guadalupe': 'Neska', 'ximena': 'Neska', 'regina': 'Neska',
+            // Mutilak
+            'jon': 'Mutila', 'mikel': 'Mutila', 'ander': 'Mutila', 'iñaki': 'Mutila', 'gorka': 'Mutila', 'asier': 'Mutila', 'unai': 'Mutila', 'oier': 'Mutila', 'xabier': 'Mutila', 'eneko': 'Mutila', 'ibai': 'Mutila', 'jokin': 'Mutila', 'koldo': 'Mutila', 'peio': 'Mutila', 'oihan': 'Mutila', 'kepa': 'Mutila', 'imanol': 'Mutila', 'beñat': 'Mutila', 'iker': 'Mutila', 'aitor': 'Mutila', 'arkaitz': 'Mutila', 'josu': 'Mutila', 'andoni': 'Mutila', 'manex': 'Mutila', 'peru': 'Mutila', 'david': 'Mutila', 'javier': 'Mutila', 'carlos': 'Mutila', 'pablo': 'Mutila', 'danel': 'Mutila', 'daniel': 'Mutila', 'egoitz': 'Mutila', 'ekaitz': 'Mutila', 'markel': 'Mutila', 'julen': 'Mutila', 'joseba': 'Mutila', 'txomin': 'Mutila', 'haritz': 'Mutila', 'mateo': 'Mutila', 'santiago': 'Mutila', 'matias': 'Mutila', 'sebastian': 'Mutila', 'alejandro': 'Mutila', 'nicolas': 'Mutila', 'samuel': 'Mutila', 'diego': 'Mutila', 'lucas': 'Mutila', 'benjamin': 'Mutila', 'emiliano': 'Mutila', 'juan': 'Mutila', 'luis': 'Mutila', 'jose': 'Mutila', 'antonio': 'Mutila', 'manuel': 'Mutila', 'francisco': 'Mutila', 'alvaro': 'Mutila', 'adrian': 'Mutila', 'hugo': 'Mutila', 'marcos': 'Mutila', 'mario': 'Mutila', 'sergio': 'Mutila'
+        };
+
+        const GROUP_LETTERS = ['A', 'B', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M'];
+        const COLORS = ['#2b6cb0', '#dd6b20', '#38a169', '#805ad5', '#e53e3e', '#319795', '#b7791f', '#2c5282', '#2f855a', '#4a5568'];
+
+        let students = [];
+        let currentIncompatible = [];
+        let savedIncompatible = [];
+        let currentDesirable = [];
+        let savedDesirable = [];
+        let finalGroupState = [];
+
+        function processAndGoToStep2() {
+            const rawData = document.getElementById('student-data').value.trim();
+            const groupCount = parseInt(document.getElementById('group-count').value);
+
+            if (!rawData) {
+                alert('Mesedez, sartu ikasleen izenak.');
+                return;
+            }
+            if (isNaN(groupCount) || groupCount < 2) {
+                alert('Mesedez, sartu gutxienez 2 talde.');
+                return;
+            }
+
+            document.getElementById('disruptive-limit-msg').innerText = `Muga kritikoa: Gehienez ${groupCount} ikasle disruptibo markatu ditzakezu. Bakoitza talde baten lehenengoa izango da (ezarritako mugaren arabera).`;
+
+            const lines = rawData.split('\n');
+            students = [];
+            currentIncompatible = []; savedIncompatible = [];
+            currentDesirable = []; savedDesirable = [];
+
+            lines.forEach((line, index) => {
+                if (!line.trim()) return;
+                let cleanLine = line.replace(/\t/g, ' ').trim();
+                let nameParts = cleanLine.split(' ').filter(p => p.trim() !== '');
+                if (nameParts.length === 0) return;
+
+                let firstName = nameParts[0].toLowerCase().replace(/[^a-zñáéíóúüiñ]/g, '');
+                let predictedGender = GENDER_DB[firstName] || (Math.random() > 0.5 ? 'Mutila' : 'Neska');
+
+                students.push({
+                    id: 'st-' + index,
+                    name: cleanLine,
+                    gender: predictedGender,
+                    isNeae: false,
+                    isDisruptive: false
+                });
+            });
+
+            document.getElementById('step-1').classList.add('hidden');
+            document.getElementById('step-2').classList.remove('hidden');
+            renderStep2Tables();
+        }
+
+        function backToStep1() {
+            document.getElementById('step-2').classList.add('hidden');
+            document.getElementById('step-1').classList.remove('hidden');
+        }
+
+        function renderStep2Tables() {
+            const tbodyBoys = document.getElementById('tbody-boys');
+            const tbodyGirls = document.getElementById('tbody-girls');
+            const incBox = document.getElementById('list-incompatible');
+            const desBox = document.getElementById('list-desirable');
+
+            tbodyBoys.innerHTML = ''; tbodyGirls.innerHTML = '';
+            incBox.innerHTML = ''; desBox.innerHTML = '';
+
+            // Zehaztu zein ikasle dauden une honetan arrastatuta eskuineko koadroetan
+            let processingIds = new Set([...currentIncompatible, ...currentDesirable]);
+
+            students.forEach(st => {
+                // Arrastatutako ikasleak koadro espezifikoan erakutsi soilik
+                if (currentIncompatible.includes(st.id)) { incBox.appendChild(createBoxChip(st)); return; }
+                if (currentDesirable.includes(st.id)) { desBox.appendChild(createBoxChip(st)); return; }
+
+                // Ikaslea oraindik aske badago (nahiz eta arau orokor baten egon, bere zutabean agertuko da edizioa errazteko)
+                const tr = document.createElement('tr');
+
+                // 1. Zutabea: Kasilla gorria (Disruptiboa)
+                const tdDis = document.createElement('td');
+                tdDis.style.textAlign = 'center';
+                const chkDis = document.createElement('input');
+                chkDis.type = 'checkbox';
+                chkDis.className = 'chk-disruptive';
+                chkDis.checked = st.isDisruptive;
+                chkDis.onchange = (e) => {
+                    const groupCount = parseInt(document.getElementById('group-count').value);
+                    if (e.target.checked && students.filter(s => s.isDisruptive).length >= groupCount) {
+                        alert(`Ezin dituzu talde kopurua (${groupCount}) baino ikasle disruptibo gehiago markatu.`);
+                        e.target.checked = false;
+                        return;
+                    }
+                    st.isDisruptive = e.target.checked;
+                    renderStep2Tables();
+                };
+                tdDis.appendChild(chkDis);
+
+                // 2. Zutabea: Ikaslea (Arrastagarria)
+                const tdName = document.createElement('td');
+                const nameDiv = document.createElement('div');
+                nameDiv.className = 'student-row-container';
+                nameDiv.innerText = st.name;
+                nameDiv.draggable = true;
+                nameDiv.ondragstart = (e) => e.dataTransfer.setData('text/plain', st.id);
+                if (st.isDisruptive) nameDiv.classList.add('disruptive-mode');
+                tdName.appendChild(nameDiv);
+
+                // 3. Zutabea: Genero aldaketa klik bidez
+                const tdGen = document.createElement('td');
+                const badge = document.createElement('span');
+                badge.className = `badge ${st.gender === 'Mutila' ? 'bg-m' : 'bg-f'}`;
+                badge.innerText = st.gender;
+                badge.onclick = () => {
+                    st.gender = st.gender === 'Mutila' ? 'Neska' : 'Mutila';
+                    renderStep2Tables();
+                };
+                tdGen.appendChild(badge);
+
+                // 4. Zutabea: NEAE Casilla
+                const tdNeae = document.createElement('td');
+                tdNeae.style.textAlign = 'center';
+                const chkNeae = document.createElement('input');
+                chkNeae.type = 'checkbox';
+                chkNeae.className = 'chk-neae';
+                chkNeae.checked = st.isNeae;
+                chkNeae.onchange = (e) => { st.isNeae = e.target.checked; };
+                tdNeae.appendChild(chkNeae);
+
+                tr.appendChild(tdDis); tr.appendChild(tdName); tr.appendChild(tdGen); tr.appendChild(tdNeae);
+
+                if (st.gender === 'Mutila') tbodyBoys.appendChild(tr);
+                else tbodyGirls.appendChild(tr);
+            });
+
+            renderPreviews();
+        }
+
+        function createBoxChip(st) {
+            const chip = document.createElement('div');
+            chip.className = 'chip-in-box';
+            chip.innerHTML = `<span>${st.name}</span><span class="badge ${st.gender === 'Mutila' ? 'bg-m' : 'bg-f'}">${st.gender}</span>`;
+            if (st.isDisruptive) chip.classList.add('disruptive-mode');
+            return chip;
+        }
+
+        function allowDrop(e) { e.preventDefault(); }
+        
+        function handleDrop(e, target) {
+            e.preventDefault();
+            const id = e.dataTransfer.getData('text/plain');
+            if (!id) return;
+            
+            // Garbitu aurreko behineko kokalekuak
+            currentIncompatible = currentIncompatible.filter(gId => gId !== id);
+            currentDesirable = currentDesirable.filter(gId => gId !== id);
+            
+            if (target === 'incompatible') currentIncompatible.push(id);
+            if (target === 'desirable') currentDesirable.push(id);
+            renderStep2Tables();
+        }
+
+        function saveGroup(type) {
+            if (type === 'incompatible' && currentIncompatible.length >= 2) { 
+                savedIncompatible.push([...currentIncompatible]); 
+                currentIncompatible = []; // Ikasleak berriro libre geratzen dira ezkerreko zutabeetan
+            }
+            if (type === 'desirable' && currentDesirable.length >= 2) { 
+                savedDesirable.push([...currentDesirable]); 
+                currentDesirable = []; // Ikasleak berriro libre geratzen dira ezkerreko zutabeetan
+            }
+            renderStep2Tables();
+        }
+
+        function clearCurrentDrop(type) {
+            if (type === 'incompatible') currentIncompatible = [];
+            else currentDesirable = [];
+            renderStep2Tables();
+        }
+
+        function deleteSpecificBlock(type, idx) {
+            if (type === 'incompatible') savedIncompatible.splice(idx, 1);
+            else savedDesirable.splice(idx, 1);
+            renderStep2Tables();
+        }
+
+        function renderPreviews() {
+            const incPre = document.getElementById('preview-incompatible'); incPre.innerHTML = '';
+            savedIncompatible.forEach((g, idx) => {
+                const names = g.map(id => students.find(s => s.id === id)?.name || 'Ikaslea').join(' ≠ ');
+                incPre.innerHTML += `
+                    <div class="saved-block-display" style="border-left: 3px solid #e53e3e;">
+                        <span><b>Gatazka ${idx+1}:</b> ${names}</span>
+                        <button class="btn-delete-link" onclick="deleteSpecificBlock('incompatible', ${idx})">X</button>
+                    </div>`;
+            });
+
+            const desPre = document.getElementById('preview-desirable'); desPre.innerHTML = '';
+            savedDesirable.forEach((g, idx) => {
+                const names = g.map(id => students.find(s => s.id === id)?.name || 'Ikaslea').join(' = ');
+                desPre.innerHTML += `
+                    <div class="saved-block-display" style="border-left: 3px solid #3182ce;">
+                        <span><b>Lotura ${idx+1}:</b> ${names}</span>
+                        <button class="btn-delete-link" onclick="deleteSpecificBlock('desirable', ${idx})">X</button>
+                    </div>`;
+            });
+        }
+
+        // ALGORITMO PEDAGOGIKO OREKATUA
+        function generateFinalDistribution() {
+            const groupCount = parseInt(document.getElementById('group-count').value);
+            finalGroupState = [];
+            for (let i = 0; i < groupCount; i++) {
+                finalGroupState.push({ 
+                    id: i, 
+                    letter: GROUP_LETTERS[i % GROUP_LETTERS.length], 
+                    color: COLORS[i % COLORS.length], 
+                    students: [] 
+                });
+            }
+
+            let pool = JSON.parse(JSON.stringify(students));
+            const shuffle = arr => arr.sort(() => Math.random() - 0.5);
+            shuffle(pool);
+
+            // 1. Urratsa: Ikasle disruptiboak banatu (Gela bakoitzean bat gehienez)
+            let disruptivePool = pool.filter(s => s.isDisruptive);
+            disruptivePool.forEach((s, idx) => {
+                if (finalGroupState[idx]) {
+                    finalGroupState[idx].students.push(s);
+                    pool = pool.filter(p => p.id !== s.id);
+                }
+            });
+
+            // 2. Urratsa: Bikote/Trio banaezinak (Deseagarriak) taldekatu txertatu aurretik
+            savedDesirable.forEach(block => {
+                let blockStudents = pool.filter(p => block.includes(p.id));
+                if (blockStudents.length === 0) return;
+
+                let bestGroup = null;
+                let minScore = Infinity;
+
+                finalGroupState.forEach(g => {
+                    let score = g.students.length * 50; // Karga oreka nagusia
+                    // Saihestu gatazkak talde honekin suertatzea
+                    savedIncompatible.forEach(incBlock => {
+                        if (blockStudents.some(bs => incBlock.includes(bs.id)) && g.students.some(s => incBlock.includes(s.id))) {
+                            score += 50000;
+                        }
+                    });
+                    if (score < minScore) { minScore = score; bestGroup = g; }
+                });
+
+                blockStudents.forEach(bs => {
+                    bestGroup.students.push(bs);
+                    pool = pool.filter(p => p.id !== bs.id);
+                });
+            });
+
+            // 3. Urratsa: Gainerako ikasleak azpi-multzoka banatu modu orekatuan
+            let neaePool = pool.filter(s => s.isNeae);
+            let girlsPool = pool.filter(s => !s.isNeae && s.gender === 'Neska');
+            let boysPool = pool.filter(s => !s.isNeae && s.gender === 'Mutila');
+
+            shuffle(neaePool); shuffle(girlsPool); shuffle(boysPool);
+
+            function allocateRemaining(student, type) {
+                let bestGroup = null;
+                let minScore = Infinity;
+                let candidateGroups = [...finalGroupState].sort((a,b) => a.students.length - b.students.length);
+
+                for (let g of candidateGroups) {
+                    let score = g.students.length * 30;
+                    let boys = g.students.filter(s => s.gender === 'Mutila').length;
+                    let girls = g.students.filter(s => s.gender === 'Neska').length;
+                    let neae = g.students.filter(s => s.isNeae).length;
+
+                    if (type === 'neae') score += neae * 400;
+                    if (type === 'Neska') score += girls * 150;
+                    if (type === 'Mutila') score += boys * 150;
+
+                    // Gatazka irizpide zorrotza aplikatu
+                    for (let incBlock of savedIncompatible) {
+                        if (incBlock.includes(student.id) && g.students.some(s => incBlock.includes(s.id))) {
+                            score += 80000;
+                        }
+                    }
+
+                    if (score < minScore) { minScore = score; bestGroup = g; }
+                }
+                bestGroup.students.push(student);
+            }
+
+            neaePool.forEach(s => allocateRemaining(s, 'neae'));
+            girlsPool.forEach(s => allocateRemaining(s, 'Neska'));
+            boysPool.forEach(s => allocateRemaining(s, 'Mutila'));
+
+            document.getElementById('step-2').classList.add('hidden');
+            document.getElementById('step-3').classList.remove('hidden');
+            
+            renderResultsGrid();
+        }
+
+        // AZKEN ORDENAZIOA: Disruptiboak lehenengo, gero mutilak/neskak eta NEAE egoeraren arabera
+        function sortGroupStudents(studentArray) {
+            let disruptive = studentArray.filter(s => s.isDisruptive);
+            let normal = studentArray.filter(s => !s.isDisruptive);
+
+            normal.sort((a, b) => {
+                if (a.gender !== b.gender) return a.gender === 'Mutila' ? -1 : 1; 
+                if (a.isNeae !== b.isNeae) return a.isNeae ? 1 : -1; 
+                return a.name.localeCompare(b.name);
+            });
+
+            return [...disruptive, ...normal];
+        }
+
+        // GATAZKEN KONTROLA (ASTERISKO GORRIA PARAKATZEKO)
+        function checkConflictInGroup(studentId, groupStudents) {
+            let blocksWithStudent = savedIncompatible.filter(block => block.includes(studentId));
+            if (blocksWithStudent.length === 0) return false;
+
+            for (let block of blocksWithStudent) {
+                let otherConflictParticipants = block.filter(id => id !== studentId);
+                let conflictExists = otherConflictParticipants.some(id => groupStudents.some(s => s.id === id));
+                if (conflictExists) return true;
+            }
+            return false;
+        }
+
+        // AZKEN PANELAREN ERRENDERIZAZIOA
+        function renderResultsGrid() {
+            const grid = document.getElementById('results-grid');
+            grid.innerHTML = '';
+
+            finalGroupState.forEach(g => {
+                g.students = sortGroupStudents(g.students);
+
+                const total = g.students.length;
+                const boys = g.students.filter(s => s.gender === 'Mutila').length;
+                const girls = g.students.filter(s => s.gender === 'Neska').length;
+                const neae = g.students.filter(s => s.isNeae).length;
+                const disruptive = g.students.filter(s => s.isDisruptive).length;
+
+                const col = document.createElement('div');
+                col.className = 'group-column';
+                col.id = `col-final-g-${g.id}`;
+                
+                col.ondragover = (e) => { e.preventDefault(); col.style.borderColor = g.color; };
+                col.ondragleave = () => { col.style.borderColor = 'transparent'; };
+                col.ondrop = (e) => {
+                    e.preventDefault();
+                    col.style.borderColor = 'transparent';
+                    const dataPayload = e.dataTransfer.getData('text/plain');
+                    if (!dataPayload) return;
+                    moveStudentGroup(dataPayload, g.id);
+                };
+
+                let listHTML = '';
+                let renderedIds = new Set();
+
+                g.students.forEach(s => {
+                    if (renderedIds.has(s.id)) return;
+
+                    let hasConflict = checkConflictInGroup(s.id, g.students);
+                    let inseparableBlock = savedDesirable.find(block => block.includes(s.id));
+                    
+                    if (inseparableBlock) {
+                        let localInseparable = g.students.filter(ls => inseparableBlock.includes(ls.id));
+                        
+                        listHTML += `<div class="inseparable-block" draggable="true" ondragstart="event.dataTransfer.setData('text/plain', 'block:${inseparableBlock.join(',')}')">`;
+                        listHTML += `<div class="inseparable-title"><span>🔗 Gela berean (Banaezina)</span></div>`;
+                        
+                        localInseparable.forEach(ls => {
+                            renderedIds.add(ls.id);
+                            let itemConflict = checkConflictInGroup(ls.id, g.students);
+                            listHTML += renderStudentRowHTML(ls, false, itemConflict);
+                        });
+                        listHTML += `</div>`;
+                    } else {
+                        renderedIds.add(s.id);
+                        listHTML += renderStudentRowHTML(s, true, hasConflict);
+                    }
+                });
+
+                col.innerHTML = `
+                    <div class="group-header" style="background:${g.color}">${g.letter} Taldea</div>
+                    <div class="group-stats">
+                        <div>Guztira: <b>${total}</b></div>
+                        <div>M/F: <b>${boys}M / ${girls}F</b></div>
+                        <div>NEAE: <b>${neae}</b></div>
+                        <div>Disrupt.: <b>${disruptive}</b></div>
+                    </div>
+                    <div class="group-body">${listHTML}</div>
+                `;
+                grid.appendChild(col);
+            });
+        }
+
+        function renderStudentRowHTML(s, isDraggable, hasConflict) {
+            return `
+                <div class="student-final-row" ${isDraggable ? `draggable="true" ondragstart="event.dataTransfer.setData('text/plain', 'single:${s.id}')"` : ''}>
+                    <div style="display: flex; align-items: center; flex: 1; overflow: hidden;">
+                        <span class="${s.isDisruptive ? 'student-row-container disruptive-mode' : ''}" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            ${s.name}
+                        </span>
+                        ${hasConflict ? '<span class="conflict-asterisk" title="Gatazka: Ikasle hauek ezin dute gela berean egon!">*</span>' : ''}
+                    </div>
+                    <div style="display: flex; gap: 4px; align-items: center; flex-shrink: 0;">
+                        ${s.isDisruptive ? '<span class="badge bg-dis">D</span>' : ''}
+                        ${s.isNeae ? '<span class="badge bg-neae">NEAE</span>' : ''}
+                        <span class="badge ${s.gender === 'Mutila' ? 'bg-m' : 'bg-f'}">${s.gender}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ARRASTATZE KOORDINATUAREN LOGIKA
+        function moveStudentGroup(payload, targetGroupId) {
+            const targetGroup = finalGroupState.find(g => g.id === targetGroupId);
+            if (!targetGroup) return;
+
+            if (payload.startsWith('block:')) {
+                const idsToMove = payload.replace('block:', '').split(',');
+                let extractedStudents = [];
+
+                finalGroupState.forEach(g => {
+                    g.students = g.students.filter(s => {
+                        if (idsToMove.includes(s.id)) {
+                            extractedStudents.push(s);
+                            return false;
+                        }
+                        return true;
+                    });
+                });
+
+                extractedStudents.forEach(s => targetGroup.students.push(s));
+            } else if (payload.startsWith('single:')) {
+                const studentId = payload.replace('single:', '');
+                let foundStudent = null;
+
+                finalGroupState.forEach(g => {
+                    const index = g.students.findIndex(s => s.id === studentId);
+                    if (index !== -1) foundStudent = g.students.splice(index, 1)[0];
+                });
+
+                if (foundStudent) targetGroup.students.push(foundStudent);
+            }
+
+            renderResultsGrid();
+        }
+
+        function correctSimulationParameters() {
+            document.getElementById('step-3').classList.add('hidden');
+            document.getElementById('step-2').classList.remove('hidden');
+            renderStep2Tables();
+        }
+
+        function triggerNewSimulationExample() {
+            generateFinalDistribution();
+        }
+    </script>
+</body>
+</html>
